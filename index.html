@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二手服务器出口哈萨克斯坦 - 三通道方案</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f9fafb; -webkit-font-smoothing: antialiased; }
+  button:focus { outline: none; }
+  ::-webkit-scrollbar { height: 4px; }
+  ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState } = React;
+
+const sections = ["overview", "flow", "chA", "chB", "chC", "hk", "costs"];
+const sectionLabels = {
+  overview: "整体架构",
+  flow: "流程图",
+  chA: "有票通道",
+  chB: "无票通道",
+  chC: "品牌通道",
+  hk: "香港公司",
+  costs: "成本/行动",
+};
+
+function Card({ title, icon, color, children }) {
+  return (
+    <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: "14px", padding: "18px", marginBottom: "14px", borderLeft: `4px solid ${color}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+        <span style={{ fontSize: "18px" }}>{icon}</span>
+        <span style={{ fontSize: "14px", fontWeight: 700, color }}>{title}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function StepList({ steps, color }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {steps.map((s, i) => (
+        <div key={i} style={{ display: "flex", gap: "10px", paddingBottom: i < steps.length - 1 ? "10px" : 0, borderBottom: i < steps.length - 1 ? "1px solid #f3f4f6" : "none" }}>
+          <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: `${color}15`, border: `2px solid ${color}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", fontWeight: 700, color, flexShrink: 0, marginTop: "1px" }}>{i + 1}</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: "13px", fontWeight: 700, color: "#1a1a1a", marginBottom: "2px" }}>{s.title}</div>
+            <div style={{ fontSize: "12px", color: "#555", lineHeight: 1.65 }}>{s.desc}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ArrowDown({ color = "#9CA3AF" }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "center", padding: "1px 0" }}>
+      <svg width="16" height="22" viewBox="0 0 16 22"><line x1="8" y1="0" x2="8" y2="16" stroke={color} strokeWidth="2" /><polygon points="3,14 8,22 13,14" fill={color} /></svg>
+    </div>
+  );
+}
+
+function FlowNode({ label, sub, color, bg }) {
+  return (
+    <div style={{ background: bg || "#fff", border: `2px solid ${color}`, borderRadius: "10px", padding: "8px 10px", textAlign: "center", minWidth: "100px" }}>
+      <div style={{ fontWeight: 700, fontSize: "12px", color }}>{label}</div>
+      {sub && <div style={{ fontSize: "10px", color: "#666", marginTop: "1px" }}>{sub}</div>}
+    </div>
+  );
+}
+
+const GREEN = "#16A34A";
+const ORANGE = "#EA580C";
+const PURPLE = "#7C3AED";
+const BLUE = "#1D4ED8";
+const GRAY = "#6B7280";
+const RED = "#DC2626";
+
+function OverviewSection() {
+  return (
+    <div>
+      <Card title="核心思路：三通道并行" icon="&#127919;" color={BLUE}>
+        <div style={{ fontSize: "13px", lineHeight: 1.8, color: "#333" }}>
+          <p style={{ margin: "0 0 10px" }}>根据货物情况（是否有票、是否品牌货），分三条通道走不同出口路径，互不影响：</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {[
+              { color: GREEN, bg: "#F0FDF4", border: "#BBF7D0", label: "通道A：有票 + 非品牌/可控品牌", desc: "走国内公司一般贸易出口，卖家代开发票，从霍尔果斯/阿拉山口直达哈萨克斯坦" },
+              { color: ORANGE, bg: "#FFF7ED", border: "#FED7AA", label: "通道B：无票 + 非品牌/可控品牌", desc: "走义乌个体户1039市场采购贸易出口，免增值税、无需发票，直达哈萨克斯坦" },
+              { color: PURPLE, bg: "#FAF5FF", border: "#DDD6FE", label: "通道C：品牌货（Dell等）无授权", desc: "走深港物流专线到香港，由香港公司接货后国际物流发往哈萨克斯坦，绕开大陆海关品牌审查" },
+            ].map((item, i) => (
+              <div key={i} style={{ background: item.bg, borderRadius: "10px", padding: "12px", border: `1px solid ${item.border}` }}>
+                <div style={{ fontWeight: 700, color: item.color, fontSize: "13px", marginBottom: "3px" }}>{item.label}</div>
+                <div style={{ fontSize: "12px", color: item.color, lineHeight: 1.5, opacity: 0.85 }}>{item.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      <Card title="什么货走什么通道" icon="&#128300;" color={GRAY}>
+        <div style={{ fontSize: "12px", lineHeight: 1.8, color: "#444" }}>
+          {[
+            { q: "无品牌/白牌二手服务器 + 有票", a: "通道A（国内公司）", c: GREEN },
+            { q: "无品牌/白牌二手服务器 + 无票", a: "通道B（义乌1039）", c: ORANGE },
+            { q: "Dell/HP等品牌二手服务器 + 无授权", a: "通道C（深港专线→香港）", c: PURPLE },
+            { q: "Dell/HP品牌 + 拿到了品牌授权", a: "通道A或B均可", c: BLUE },
+            { q: "品牌新品服务器 + 无授权", a: "通道C（强烈建议）", c: PURPLE },
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: "8px", marginBottom: "6px", paddingBottom: "6px", borderBottom: i < 4 ? "1px solid #f3f4f6" : "none" }}>
+              <span style={{ flex: 1, color: "#333" }}>{item.q}</span>
+              <span style={{ fontWeight: 700, color: item.c, flexShrink: 0, textAlign: "right" }}>{item.a}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card title="四个主体各自角色" icon="&#127970;" color={GRAY}>
+        <div style={{ fontSize: "12px", lineHeight: 1.8, color: "#444" }}>
+          {[
+            { name: "国内公司", role: "有票采购的出口主体，办理进出口权，一般贸易报关出口" },
+            { name: "义乌个体户", role: "无票采购的出口主体，1039市场采购贸易方式出口，免增值税、免进项票" },
+            { name: "香港公司", role: "品牌货的出口主体 + 统一收款层。接收深港专线到港货物，国际物流发往哈方；同时作为所有通道的收款中转" },
+            { name: "货代", role: "通道A/B的报关运输执行方。通道C由深港物流公司+香港国际货代分两段执行" },
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: "10px", marginBottom: i < 3 ? "8px" : 0, paddingBottom: i < 3 ? "8px" : 0, borderBottom: i < 3 ? "1px solid #f3f4f6" : "none" }}>
+              <span style={{ fontWeight: 700, color: "#1a1a1a", minWidth: "68px", flexShrink: 0 }}>{item.name}</span>
+              <span>{item.role}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function FlowSection() {
+  return (
+    <div>
+      <Card title="三通道货物流向" icon="&#128202;" color={BLUE}>
+        <div style={{ overflowX: "auto" }}>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", minWidth: "480px", padding: "10px 0" }}>
+            {/* Channel A */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0, flex: 1 }}>
+              <div style={{ fontSize: "11px", fontWeight: 700, color: GREEN, marginBottom: "6px", background: "#F0FDF4", padding: "2px 8px", borderRadius: "6px" }}>A 有票</div>
+              <FlowNode label="有票卖家" sub="代开发票" color={GREEN} bg="#F0FDF4" />
+              <ArrowDown color={GREEN} />
+              <FlowNode label="国内公司" sub="采购+出口" color={GREEN} />
+              <ArrowDown color={GREEN} />
+              <FlowNode label="货代报关" sub="一般贸易" color={GRAY} />
+              <ArrowDown color={GRAY} />
+              <FlowNode label="口岸出境" sub="霍尔果斯" color={GRAY} />
+              <ArrowDown color={GRAY} />
+              <FlowNode label="哈方买家" color={BLUE} bg="#EEF2FF" />
+            </div>
+            {/* Channel B */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0, flex: 1 }}>
+              <div style={{ fontSize: "11px", fontWeight: 700, color: ORANGE, marginBottom: "6px", background: "#FFF7ED", padding: "2px 8px", borderRadius: "6px" }}>B 无票</div>
+              <FlowNode label="无票卖家" sub="无需发票" color={ORANGE} bg="#FFF7ED" />
+              <ArrowDown color={ORANGE} />
+              <FlowNode label="义乌个体户" sub="1039出口" color={ORANGE} />
+              <ArrowDown color={ORANGE} />
+              <FlowNode label="货代报关" sub="1039申报" color={GRAY} />
+              <ArrowDown color={GRAY} />
+              <FlowNode label="口岸出境" sub="霍尔果斯" color={GRAY} />
+              <ArrowDown color={GRAY} />
+              <FlowNode label="哈方买家" color={BLUE} bg="#EEF2FF" />
+            </div>
+            {/* Channel C */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0, flex: 1 }}>
+              <div style={{ fontSize: "11px", fontWeight: 700, color: PURPLE, marginBottom: "6px", background: "#FAF5FF", padding: "2px 8px", borderRadius: "6px" }}>C 品牌</div>
+              <FlowNode label="品牌货卖家" sub="Dell/HP等" color={PURPLE} bg="#FAF5FF" />
+              <ArrowDown color={PURPLE} />
+              <FlowNode label="深港物流专线" sub="不走正式报关" color={PURPLE} />
+              <ArrowDown color={PURPLE} />
+              <FlowNode label="香港仓库" sub="港公司接货" color={PURPLE} />
+              <ArrowDown color={PURPLE} />
+              <FlowNode label="国际物流" sub="空运/海运" color={GRAY} />
+              <ArrowDown color={GRAY} />
+              <FlowNode label="哈方买家" color={BLUE} bg="#EEF2FF" />
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      <Card title="资金流向" icon="&#128184;" color={PURPLE}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+          {[
+            { from: "哈方买家", to: "香港公司账户", label: "美元全款", color: PURPLE },
+            { from: "香港公司", to: "国内公司外币户", label: "通道A货款", color: GREEN },
+            { from: "香港公司", to: "义乌个体户外币户", label: "通道B货款", color: ORANGE },
+            { from: "国内公司", to: "有票卖家", label: "结汇 → RMB", color: GREEN },
+            { from: "义乌个体户", to: "无票卖家", label: "结汇 → RMB", color: ORANGE },
+            { from: "你/个人账户", to: "品牌货卖家", label: "通道C采购款(RMB)", color: PURPLE },
+          ].map((f, i) => (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "7px 8px", background: i % 2 === 0 ? "#FAFAFA" : "#fff", borderRadius: "8px", fontSize: "11px", border: `1px solid ${f.color}15` }}>
+              <span style={{ fontWeight: 700, color: f.color, minWidth: "60px", flexShrink: 0 }}>{f.from}</span>
+              <svg width="18" height="10" viewBox="0 0 18 10" style={{ flexShrink: 0 }}><line x1="0" y1="5" x2="12" y2="5" stroke={f.color} strokeWidth="2" /><polygon points="11,1 18,5 11,9" fill={f.color} /></svg>
+              <span style={{ fontWeight: 700, color: f.color, minWidth: "70px", flexShrink: 0 }}>{f.to}</span>
+              <span style={{ marginLeft: "auto", background: `${f.color}12`, color: f.color, padding: "2px 6px", borderRadius: "4px", fontSize: "10px", fontWeight: 600, whiteSpace: "nowrap" }}>{f.label}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{ marginTop: "8px", fontSize: "11px", color: "#888", background: "#F9FAFB", padding: "8px", borderRadius: "6px" }}>
+          通道C的采购款：香港公司利润中留出 → 你个人香港账户 → 结汇/对敲 → 付给品牌货卖家。不经过国内公司账户。
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function ChASection() {
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff", background: GREEN, borderRadius: "6px", padding: "2px 8px" }}>通道A</span>
+        <span style={{ fontSize: "15px", fontWeight: 700, color: GREEN }}>有票 + 非品牌/已授权 → 国内公司出口</span>
+      </div>
+      <Card title="适用货物" icon="&#128230;" color={GREEN}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>白牌/组装服务器、已取得品牌授权的品牌服务器、配件散件等，卖家能配合开票的。</div>
+      </Card>
+      <Card title="执行步骤" icon="&#128203;" color={GREEN}>
+        <StepList color={GREEN} steps={[
+          { title: "签采购合同 + 卖家代开发票", desc: "卖家到税务局代开增值税普票，综合税费约1.5%-2.5%。谈含票价。" },
+          { title: "公户付款", desc: "国内公司对公账户转账给卖家，保留凭证，三流一致。" },
+          { title: "准备出口单据", desc: "商业发票（Commercial Invoice）、装箱单（Packing List）、出口合同，品名标注 Used Server。" },
+          { title: "委托货代报关 + 陆运出境", desc: "一般贸易报关，走霍尔果斯/阿拉山口，陆运到阿拉木图约5-15天。" },
+          { title: "收汇结汇", desc: "哈方买家（或香港公司）汇美元到国内公司外币户，持单据去银行结汇。" },
+        ]} />
+      </Card>
+    </div>
+  );
+}
+
+function ChBSection() {
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff", background: ORANGE, borderRadius: "6px", padding: "2px 8px" }}>通道B</span>
+        <span style={{ fontSize: "15px", fontWeight: 700, color: ORANGE }}>无票 + 非品牌/可控品牌 → 义乌1039</span>
+      </div>
+      <Card title="适用货物" icon="&#128230;" color={ORANGE}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>白牌/组装服务器、配件散件等，卖家不愿意或无法开票的。品牌审查在1039下相对弱化，但仍需确认品类是否支持。</div>
+      </Card>
+      <Card title="前提确认" icon="&#9888;&#65039;" color={ORANGE}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>
+          务必提前与义乌商务局或1039货代确认：二手服务器/电子产品能否纳入1039品类范围。单票限额15万美元，可多票操作。
+        </div>
+      </Card>
+      <Card title="执行步骤" icon="&#128203;" color={ORANGE}>
+        <StepList color={ORANGE} steps={[
+          { title: "采购付款", desc: "义乌个体户向卖家采购，可公户或个人账户转账，签合同保留交易凭证。无需发票。" },
+          { title: "录入1039平台 + 委托货代", desc: "在市场采购贸易联网平台录入交易信息，交给有1039资质的货代，按大类归并简化报关。" },
+          { title: "陆运出境", desc: "同通道A，走霍尔果斯/阿拉山口出境。" },
+          { title: "收汇结汇", desc: "哈方（或香港公司）汇美元到义乌个体户外币户，义乌结汇政策宽松，不逐笔匹配报关单。" },
+          { title: "税务", desc: "1039免增值税，个体户经营所得核定征收约0.5%-1%，综合税负极低。" },
+        ]} />
+      </Card>
+    </div>
+  );
+}
+
+function ChCSection() {
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff", background: PURPLE, borderRadius: "6px", padding: "2px 8px" }}>通道C</span>
+        <span style={{ fontSize: "15px", fontWeight: 700, color: PURPLE }}>品牌货无授权 → 深港专线 → 香港出口</span>
+      </div>
+
+      <Card title="适用货物" icon="&#128230;" color={PURPLE}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>
+          Dell、HP、Lenovo等在海关有知识产权备案的品牌服务器（新品或二手），且你无法取得品牌方的出口授权。走大陆正式报关会被品牌审查卡住，因此绕道香港。
+        </div>
+      </Card>
+
+      <Card title="核心逻辑" icon="&#128161;" color={PURPLE}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>
+          货物通过深港物流专线从深圳运到香港（不走大陆海关正式报关），你的香港公司在香港接货入仓，然后以香港公司名义通过国际物流发往哈萨克斯坦。香港是自由港，出口无品牌审查。
+        </div>
+      </Card>
+
+      <Card title="执行步骤" icon="&#128203;" color={PURPLE}>
+        <StepList color={PURPLE} steps={[
+          { title: "国内采购", desc: "从品牌货卖家手里采购，付款走个人账户（不经过国内公司公户，避免公司账上出现无票品牌货交易记录）。签好采购协议，留好交易凭证。" },
+          { title: "集货到深圳", desc: "把货物集中运到深圳仓库（自有或物流公司仓库）。做好装箱清点，记录每台设备的型号和序列号。" },
+          { title: "深港物流专线运到香港", desc: "找做中港运输的物流公司，从深圳运到香港指定仓库。这类物流公司在深圳华强北、福田保税区附近大量存在，二手电子产品是他们的常规业务。按重量或货值报价，通常含运费+操作费。" },
+          { title: "香港公司接货入仓", desc: "货到香港仓库后，你的香港公司作为货主接货。可以自己租仓，也可以用物流公司的代管仓。做好入库清点。" },
+          { title: "香港发货到哈萨克斯坦", desc: "香港公司委托国际货代安排发货。路线选择：空运到阿拉木图（最快，3-5天，但贵）；海运到连云港/天津再转铁路（绕，但便宜）；或找有中亚线路的香港货代走多式联运。" },
+          { title: "哈方清关", desc: "哈萨克斯坦买家负责目的地清关。需要提供：香港公司出具的商业发票、装箱单、原产地证明（如需要）。二手设备进口哈方可能需要EAC认证，提前确认。" },
+        ]} />
+      </Card>
+
+      <Card title="风险与注意事项" icon="&#128308;" color={RED}>
+        <div style={{ fontSize: "12px", color: "#7F1D1D", lineHeight: 1.7 }}>
+          {[
+            "深港专线本质是灰色通道，存在被查扣的风险，但二手电子产品是该行业的常规品类，风险相对可控",
+            "选择靠谱的深港物流公司很关键，优先选有固定线路、做了多年的老公司，问清楚是否包赔",
+            "采购款走个人账户，不经过国内公司，避免国内公司账上出现无票无授权的品牌货支出",
+            "香港公司必须有银行账户和正常的审计报税，货物入港和出口要有完整的商业单据",
+            "香港到哈萨克的运费比大陆直达高不少（陆运优势丧失），需在售价中覆盖",
+            "大批量高频次走深港专线，建议分批、分物流公司操作，降低单次风险",
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: "6px", marginBottom: "6px" }}>
+              <span style={{ fontWeight: 700, flexShrink: 0 }}>!</span>
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <Card title="深港物流公司怎么找" icon="&#128270;" color={PURPLE}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>
+          {[
+            "深圳华强北一带大量做中港电子产品物流的公司，直接上门谈",
+            "货之家、递四方等平台有中港专线服务",
+            "1688/闲鱼搜「深港物流」「中港运输」可以找到大量服务商",
+            "问清楚：是否接二手服务器、按重量还是货值报价、是否包赔、时效多久（通常1-3天到港）",
+            "建议先走一小批试水，确认流程顺畅再上量",
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: "6px", marginBottom: "5px" }}>
+              <span style={{ color: PURPLE, fontWeight: 700, flexShrink: 0 }}>{'>'}</span>
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function HKSection() {
+  return (
+    <div>
+      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "14px" }}>
+        <span style={{ fontSize: "11px", fontWeight: 700, color: "#fff", background: PURPLE, borderRadius: "6px", padding: "2px 8px" }}>核心角色</span>
+        <span style={{ fontSize: "15px", fontWeight: 700, color: PURPLE }}>香港公司 - 在三通道架构中的作用</span>
+      </div>
+
+      <Card title="香港公司在本方案中是必须的" icon="&#9889;" color={PURPLE}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>
+          因为通道C（品牌货）需要香港公司作为出口主体，所以本方案中香港公司不再是可选项。既然已经有了香港公司，建议同时承担统一收款和利润留存的角色。
+        </div>
+      </Card>
+
+      <Card title="香港公司承担三重角色" icon="&#128221;" color={PURPLE}>
+        <StepList color={PURPLE} steps={[
+          { title: "通道C的出口主体", desc: "在香港接收品牌货，以香港公司名义出口到哈萨克斯坦。" },
+          { title: "统一收款层", desc: "哈方买家所有货款（不管走哪个通道）统一打到香港公司账户，香港公司再分别付款给国内公司（通道A）和义乌个体户（通道B）。" },
+          { title: "利润留存", desc: "三个通道的利润都可以留在香港公司。国内公司和义乌个体户以成本价或微利价结算，差价留在香港，享受8.25%利得税（远低于国内25%）。" },
+        ]} />
+      </Card>
+
+      <Card title="合同架构" icon="&#128196;" color={GRAY}>
+        <div style={{ fontSize: "12px", color: "#444", lineHeight: 1.7 }}>
+          {[
+            "香港公司 ↔ 哈方买家：销售合同（所有货物）",
+            "香港公司 ↔ 国内公司：采购/代理出口协议（通道A货物）",
+            "香港公司 ↔ 义乌个体户：采购/代理出口协议（通道B货物）",
+            "通道C货物：香港公司自行采购、自行出口，不涉及国内主体",
+          ].map((item, i) => (
+            <div key={i} style={{ display: "flex", gap: "6px", marginBottom: "5px" }}>
+              <span style={{ color: GRAY, fontWeight: 700, flexShrink: 0 }}>{'>'}</span>
+              <span dangerouslySetInnerHTML={{ __html: item }} />
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function CostsSection() {
+  return (
+    <div>
+      <Card title="三通道成本对比" icon="&#129518;" color={BLUE}>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", fontSize: "11px", borderCollapse: "collapse", minWidth: "400px" }}>
+            <thead>
+              <tr style={{ borderBottom: "2px solid #E5E7EB" }}>
+                <th style={{ textAlign: "left", padding: "7px 4px", color: "#6B7280", fontWeight: 600 }}>费用项</th>
+                <th style={{ textAlign: "center", padding: "7px 4px", color: GREEN, fontWeight: 700, background: "#F0FDF4" }}>A 有票</th>
+                <th style={{ textAlign: "center", padding: "7px 4px", color: ORANGE, fontWeight: 700, background: "#FFF7ED" }}>B 无票</th>
+                <th style={{ textAlign: "center", padding: "7px 4px", color: PURPLE, fontWeight: 700, background: "#FAF5FF" }}>C 品牌</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                ["开票税费", "~1.5-2.5%", "0", "0"],
+                ["出口增值税", "0", "0", "N/A"],
+                ["报关费", "500-1500", "800-2000", "无（不报关）"],
+                ["运费到哈", "3k-8k/吨", "3k-8k/吨", "高（空运/多式联运）"],
+                ["深港物流", "N/A", "N/A", "按重量/货值"],
+                ["香港仓储", "N/A", "N/A", "500-2000/票"],
+                ["所得税", "企业25%/5%", "核定~0.5-1%", "港公司8.25%"],
+                ["品牌风险", "低", "低", "无"],
+              ].map((row, i) => (
+                <tr key={i} style={{ borderBottom: "1px solid #F3F4F6" }}>
+                  <td style={{ padding: "7px 4px", fontWeight: 600, color: "#333" }}>{row[0]}</td>
+                  <td style={{ padding: "7px 4px", textAlign: "center", color: GREEN, background: i % 2 === 0 ? "#F0FDF4" : "#fff" }}>{row[1]}</td>
+                  <td style={{ padding: "7px 4px", textAlign: "center", color: ORANGE, background: i % 2 === 0 ? "#FFF7ED" : "#fff" }}>{row[2]}</td>
+                  <td style={{ padding: "7px 4px", textAlign: "center", color: PURPLE, background: i % 2 === 0 ? "#FAF5FF" : "#fff" }}>{row[3]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card title="落地行动清单（按优先级）" icon="&#128640;" color={BLUE}>
+        <StepList color={BLUE} steps={[
+          { title: "注册香港公司 + 开银行账户", desc: "通道C必须有香港公司。注册约1-2周，银行开户（汇丰/中银香港/Airwallex）同步推进。" },
+          { title: "确认1039品类", desc: "联系义乌货代或商务局，确认二手服务器能否走1039。决定通道B能否跑通。" },
+          { title: "国内公司办进出口权", desc: "商务局备案+海关注册+外管局名录+电子口岸，约2-4周。" },
+          { title: "义乌个体户完成1039备案", desc: "市场采购贸易联网平台注册备案。" },
+          { title: "找深港物流公司", desc: "深圳华强北一带找2-3家做中港电子产品运输的，比价、问清操作流程和赔付政策。" },
+          { title: "找中亚线货代 + 香港国际货代", desc: "中亚线货代负责通道A/B（义乌/西安/乌鲁木齐），香港国际货代负责通道C（港到哈）。" },
+          { title: "三条通道各走一单试水", desc: "每条通道先走一票小单，验证流程跑通后再上量。" },
+        ]} />
+      </Card>
+    </div>
+  );
+}
+
+const comps = { overview: OverviewSection, flow: FlowSection, chA: ChASection, chB: ChBSection, chC: ChCSection, hk: HKSection, costs: CostsSection };
+
+function TradePlan() {
+  const [active, setActive] = useState("overview");
+  const Comp = comps[active];
+  return (
+    <div style={{ fontFamily: "'Noto Sans SC','PingFang SC',-apple-system,sans-serif", maxWidth: "680px", margin: "0 auto", padding: "20px 14px", color: "#1a1a1a" }}>
+      <div style={{ textAlign: "center", marginBottom: "18px" }}>
+        <h1 style={{ fontSize: "19px", fontWeight: 800, margin: "0 0 4px", color: "#111827" }}>二手服务器出口哈萨克斯坦</h1>
+        <p style={{ fontSize: "12px", color: "#9CA3AF", margin: 0 }}>三通道方案：有票走国内 / 无票走1039 / 品牌走深港专线</p>
+      </div>
+      <div style={{ display: "flex", gap: "3px", marginBottom: "18px", overflowX: "auto", paddingBottom: "4px" }}>
+        {sections.map((key) => (
+          <button key={key} onClick={() => setActive(key)} style={{
+            padding: "7px 10px", border: "none", borderRadius: "8px", cursor: "pointer", fontSize: "12px",
+            fontWeight: active === key ? 700 : 500, whiteSpace: "nowrap", transition: "all 0.15s",
+            background: active === key ? BLUE : "#F3F4F6", color: active === key ? "#fff" : "#6B7280",
+          }}>
+            {sectionLabels[key]}
+          </button>
+        ))}
+      </div>
+      <Comp />
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<TradePlan />);
+</script>
+</body>
+</html>
